@@ -77,7 +77,13 @@ body {
 }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+/* Two vertical lines run down the whole page (2026-12-29, the user: it seemed to shift left and right): every container
+   shares one outer edge, and all text sits --pad inside it, whether or not its section has a container. */
+:root { --outer: 1200px; --gutter: 16px; --pad: 64px; }
+@media (max-width: 1100px) { :root { --pad: 40px; } }
+@media (max-width: 860px) { :root { --gutter: 8px; --pad: 24px; } }
+.wrap { width: min(var(--outer), 100% - 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--pad); }
+.band > .wrap, .panel > .wrap { width: 100%; }
 
 /* Header: logo left, a few links right, like AllTrails. */
 .top {
@@ -113,7 +119,7 @@ a { color: inherit; }
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%);
   mask-image: linear-gradient(90deg, transparent, #000 14%);
 }
-.hero .wrap { position: relative; width: 100%; }
+.hero .wrap { position: relative; }
 .hero h1 { margin: 0; }
 .hero h1 img { width: clamp(220px, 20vw, 300px); height: auto; }
 .tagline { color: var(--gum); font-size: clamp(20px, 2vw, 28px); font-weight: 500; letter-spacing: -0.01em; margin: 20px 0 32px; }
@@ -128,7 +134,7 @@ a { color: inherit; }
 .hero .soon { background: var(--gum); color: #0b2a1c; }
 h1, h2, h3 { margin: 0; letter-spacing: -0.025em; line-height: 1.04; }
 h1 { font-size: clamp(48px, 7vw, 88px); font-weight: 700; }
-h2 { font-size: clamp(38px, 5vw, 64px); font-weight: 700; }
+h2 { font-size: clamp(32px, 3.6vw, 48px); font-weight: 700; line-height: 1.1; }
 h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 .soon {
   display: inline-flex; align-items: center; gap: 10px;
@@ -140,18 +146,16 @@ h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
 
 
 /* Rounded dark panel with big stats and dividers. */
-/* As wide as the hero (the user, 2026-12-20): 16 px from the window edges, capped like the hero on wide screens. */
 .panel {
   background: var(--moment); color: var(--moment-text); border-radius: var(--radius-l);
-  padding: 88px 0; margin: 40px 16px;
+  padding: 88px 0; width: min(var(--outer), 100% - 2 * var(--gutter)); margin: 40px auto;
 }
-@media (min-width: 1500px) { .panel { max-width: 1468px; margin-left: auto; margin-right: auto; } }
 .panel h2 { max-width: 16em; }
 .panel .sub { color: var(--moment-text-2); font-size: 19px; max-width: 34em; margin: 20px 0 0; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 56px; }
 .stat { padding: 0 32px; border-left: 1px solid rgb(243 245 242 / 0.16); }
 .stat:first-child { padding-left: 0; border-left: 0; }
-.stat b { display: block; font-size: clamp(44px, 5vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--gum); }
+.stat b { display: block; font-size: clamp(40px, 3.8vw, 52px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--gum); }
 .stat span { display: block; margin-top: 10px; color: var(--moment-text-2); font-size: 16px; }
 
 /* Wide band (2026-12-20, the user): the container runs out to a wider margin, the text stays on the page's content
@@ -161,7 +165,8 @@ h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
 .band { position: relative; margin: 40px 0 0; padding: 88px 0; }
 
 /* Highlights (2026-12-20, after Apple's iPhone pages): one gallery of big rounded panels, each with a bold lead-in,
-   scrolled sideways with arrow buttons. */
+   scrolled sideways with arrow buttons. The first card starts on the containers' edge and two cards fill their width
+   exactly, with the next one peeking in (2026-12-29: the page seemed to shift left and right). */
 .highlights { padding: 112px 0 104px; }
 .hl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
 .hl-arrows { display: flex; gap: 12px; }
@@ -172,18 +177,18 @@ h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.
 .hl-arrows svg { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 2.4; }
 .hl-next svg { transform: scaleX(-1); }
 .hl-track {
-  --edge: max(24px, calc((100% - var(--wrap)) / 2 + 24px));
-  display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 40px var(--edge) 8px; scroll-padding-left: var(--edge);
+  --edge: max(var(--gutter), calc((100% - var(--outer)) / 2));
+  display: flex; gap: 24px; margin-top: 48px; padding: 0 var(--edge);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--edge); scrollbar-width: none;
 }
 .hl-track::-webkit-scrollbar { display: none; }
-.hl { flex: 0 0 min(540px, 84vw); scroll-snap-align: start; }
+.hl { flex: 0 0 calc((100% - 24px) / 2); min-width: 0; scroll-snap-align: start; }
 .hl-visual {
-  height: 540px; border-radius: var(--radius-l); background: var(--surface); padding: 32px;
+  height: 500px; border-radius: var(--radius-l); background: var(--surface); padding: 32px;
   display: grid; place-items: center; overflow: hidden;
 }
 .hl-visual.fill { padding: 0; background: var(--surface) center / cover no-repeat; }
-.hl p { font-size: 17px; line-height: 1.5; color: var(--text-2); margin: 20px 4px 0; max-width: 30em; }
+.hl p { font-size: 17px; line-height: 1.5; color: var(--text-2); margin: 20px 0 0; padding: 0 var(--pad); }
 .hl p b { color: var(--text); font-weight: 600; }
 
 /* The hero shows the wordmark, so on the home page the header's copy waits until the hero has scrolled away. */
@@ -225,7 +230,7 @@ body.home.past-hero .top .logo { opacity: 1; pointer-events: auto; }
 /* Likely nearby list */
 /* Likely nearby (the user, 2026-12-20): the panel itself is the list, filled top to bottom: a heading, then three
    animals with big photos, one ticked as found. No card inside the panel. */
-.hl-visual.likely { display: flex; flex-direction: column; align-items: stretch; padding: 40px; }
+.hl-visual.likely { display: flex; flex-direction: column; align-items: stretch; padding: 40px var(--pad); }
 .likely .head { margin-bottom: 8px; }
 .likely .head b { display: block; font-size: 26px; letter-spacing: -0.02em; }
 .likely .head span { font-size: 16px; color: var(--text-2); }
@@ -240,7 +245,7 @@ body.home.past-hero .top .logo { opacity: 1; pointer-events: auto; }
 
 /* Stamps: set card with perforated stamps and a postmark. */
 /* Stamps and lookalikes fill their gallery panels like Likely nearby (the user, 2026-12-20): no inner cards. */
-.hl-visual.stampset { display: flex; flex-direction: column; align-items: stretch; padding: 40px; }
+.hl-visual.stampset { display: flex; flex-direction: column; align-items: stretch; padding: 40px var(--pad); }
 .stampset .head b { display: block; font-size: 26px; letter-spacing: -0.02em; }
 .stampset .head span { font-size: 16px; color: var(--text-2); }
 .stamps { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-content: center; }
@@ -254,14 +259,13 @@ body.home.past-hero .top .logo { opacity: 1; pointer-events: auto; }
 .stamp figcaption { margin-top: 12px; font: 700 12px/1.2 var(--stamp-font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
 .stamp:not(.empty) figcaption { color: var(--text); }
 .postmark { position: absolute; right: -4%; bottom: 2%; width: 62%; height: auto; color: #3a3530; opacity: 0.7; transform: rotate(-12deg); pointer-events: none; }
-.progress { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
-.progress i { display: block; height: 100%; width: 67%; background: var(--gum); border-radius: 3px; }
 
 /* Lookalikes */
 .hl-visual.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; place-items: stretch; padding: 24px 24px 28px; }
 .pair { display: flex; flex-direction: column; min-width: 0; }
 .pair img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 18px; }
 .pair b { font-size: 19px; letter-spacing: -0.01em; margin: 16px 4px 4px; }
+.hl .pair p { padding: 0; }
 .compare .pair p { font-size: 14px; line-height: 1.45; margin: 0 4px; color: var(--text-2); max-width: none; }
 
 /* Field guide tier tiles (the app's M5b tiles). */
@@ -284,8 +288,9 @@ body.home.past-hero .top .logo { opacity: 1; pointer-events: auto; }
 }
 
 /* Private by design */
-.promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
-.promise { background: var(--moment-field); border-radius: 20px; padding: 28px; }
+.promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 48px calc(-1 * var(--pad)) 0; }
+/* The boxes sit on the containers' edge, their text on the text line. */
+.promise { background: var(--moment-field); border-radius: var(--radius-l); padding: 40px 24px 40px var(--pad); }
 .promise svg { width: 28px; height: 28px; stroke: var(--gum); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .promise b { display: block; font-size: 19px; margin: 18px 0 8px; }
 .promise span { color: var(--moment-text-2); font-size: 16px; }
@@ -306,6 +311,7 @@ footer a:hover { color: var(--text); }
 
 /* Text pages (privacy, terms, support, credits) */
 .doc { max-width: 720px; margin: 0 auto; padding: 72px 24px 96px; }
+@media (max-width: 860px) { .doc { padding-left: calc(var(--gutter) + var(--pad)); padding-right: calc(var(--gutter) + var(--pad)); } }
 .doc h1 { font-size: clamp(40px, 6vw, 60px); }
 .doc .updated { color: var(--text-2); font-size: 15px; margin: 16px 0 32px; }
 .doc .intro { font-size: 21px; line-height: 1.5; margin: 0 0 40px; }
@@ -335,25 +341,27 @@ footer a:hover { color: var(--text); }
 }
 @media (max-width: 860px) {
   .hero { margin: 20px 8px 0; border-radius: 24px; }
-  .band .phone { width: 160px; height: 346px; border-radius: 30px; padding: 7px; }
+  /* Two phones and their gap fit between the text lines on the narrowest screens too. */
+  .band .phone { width: min(160px, calc((100vw - 78px) / 2)); height: auto; aspect-ratio: 160 / 346; border-radius: 30px; padding: 7px; }
   .band .phone .screen { border-radius: 24px; }
-  .band .phone .island { transform: scale(0.6); transform-origin: top center; }
+  .band .phone .island { transform: translateX(-50%) scale(0.6); transform-origin: top center; }
   .band .phone-stage { gap: 14px; }
   .band .phone.second { margin-top: 36px; }
   .nav { gap: 18px; }
   .nav .hide-s { display: none; }
-  .panel { padding: 48px 0; margin: 20px 8px; border-radius: 24px; }
+  .panel { padding: 48px 0; margin: 20px auto; border-radius: 24px; }
   .band { margin: 20px 0 0; padding: 48px 0; }
-  /* Phones swipe the highlights, so no arrows, and the panels give the cards more room. */
+  /* Phones swipe the highlights; the first card still starts on the containers' edge. */
   .highlights { padding: 72px 0 64px; }
   .hl-arrows { display: none; }
+  .hl-track { gap: 12px; margin-top: 32px; }
   .hl { flex-basis: 88vw; }
   .hl-visual { height: 470px; padding: 16px; }
-  .hl-visual.likely { padding: 28px 24px; }
+  .hl-visual.likely { padding: 28px var(--pad); }
   .row { gap: 16px; }
   .row img { width: 72px; height: 72px; border-radius: 16px; }
   .row b { font-size: 18px; }
-  .hl-visual.stampset { padding: 28px 20px; }
+  .hl-visual.stampset { padding: 28px var(--pad); }
   .stamps { gap: 12px; }
   .hl-visual.compare { gap: 12px; padding: 16px 16px 20px; }
   .pair b { font-size: 17px; margin-top: 12px; }
@@ -362,7 +370,8 @@ footer a:hover { color: var(--text); }
   .stat b { font-size: 36px; }
   .stat span { font-size: 14px; margin-top: 8px; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
-  .promises { grid-template-columns: 1fr; }
+  .promises { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+  .promise { padding: 28px var(--pad); }
 }
 
 /* Tiers section on stone (the user, 2026-12-20): the light-mode tier inks in both modes, as stone is always light. */
@@ -375,14 +384,13 @@ footer a:hover { color: var(--text); }
 
 /* Layout B (the user's pick, 2026-12-20; body.alt on the home page): full-bleed hero, stone sections as rounded containers. */
 body.alt .hero { margin: 0; border-radius: 0; max-width: none; }
-body.alt .band.stone { margin: 40px 16px 0; border-radius: var(--radius-l); }
-@media (min-width: 1500px) { body.alt .band.stone { max-width: 1468px; margin-left: auto; margin-right: auto; } }
+body.alt .band.stone { width: min(var(--outer), 100% - 2 * var(--gutter)); margin: 40px auto 0; border-radius: var(--radius-l); }
 @media (max-width: 860px) {
   body.alt .hero { margin: 0; border-radius: 0; }
-  body.alt .band.stone { margin: 20px 8px 0; border-radius: 24px; }
+  body.alt .band.stone { margin-top: 20px; border-radius: 24px; }
 }
-body.alt .panel { margin: 40px 0 0; border-radius: 0; max-width: none; }
-@media (max-width: 860px) { body.alt .panel { margin: 20px 0 0; border-radius: 0; } }
+body.alt .panel { margin-top: 40px; margin-bottom: 0; border-radius: 0; }
+@media (max-width: 860px) { body.alt .panel { margin-top: 20px; border-radius: 0; } }
 
 /* Layout B, round 2 (the user, 2026-12-20): the privacy section on the page background, and the hero as one full
    photo, edge to edge, with only a soft scrim behind the title. */
